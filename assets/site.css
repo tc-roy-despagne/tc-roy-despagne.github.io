@@ -201,6 +201,7 @@ dialog .btn{min-height:46px;padding:8px 20px}
 .partenaires{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 24px;list-style:none;padding:0;margin-top:28px}
 .partenaires a{display:flex;align-items:center;justify-content:center;height:120px;padding:14px;font:600 1.2rem/1.25 var(--titre);text-decoration:none;text-align:center;border:1px solid var(--filet)}
 .partenaires img{max-width:100%;max-height:76px;width:210px;height:100%;object-fit:contain}
+.partenaires img[src*="afdas"]{max-height:92px}
 .partenaires a:hover{border-color:var(--marine);text-decoration:underline}
 @media(max-width:860px){.partenaires{grid-template-columns:1fr 1fr;gap:10px}.partenaires a{height:104px;font-size:1.05rem}}
 
