@@ -1,0 +1,91 @@
+/* Animations du site. Principes : courtes, une seule fois, jamais bloquantes.
+   Sans JavaScript ou avec « Réduire les animations », tout le contenu reste visible. */
+:root{
+  --sortie:cubic-bezier(.23,1,.32,1);
+  --trajet:cubic-bezier(.77,0,.175,1);
+}
+
+/* Boutons : réponse immédiate au toucher */
+.btn,.burger,.court b{transition:transform 160ms var(--sortie),background-color 200ms ease,border-color 200ms ease,color 200ms ease}
+.btn:active,.burger:active,.court a:active b{transform:scale(.97)}
+.court a{transition:background-color 200ms ease}
+.partenaires a{transition:border-color 200ms ease,transform 160ms var(--sortie)}
+.partenaires a:active,.galerie button:active,.galerie-photo button:active{transform:scale(.98)}
+.galerie button,.galerie-photo button{overflow:hidden;transition:transform 160ms var(--sortie)}
+@media(hover:hover) and (pointer:fine){
+  .galerie img,.galerie-photo img{transition:transform 400ms var(--sortie)}
+  .galerie button:hover img,.galerie-photo button:hover img{transform:scale(1.03)}
+}
+@media(hover:hover) and (pointer:fine) and (min-width:1081px){
+  .menu a:not(.btn){position:relative}
+  .menu a:not(.btn):not([aria-current]):hover{border-color:transparent}
+  .menu a:not(.btn):not([aria-current])::after{content:"";position:absolute;inset:auto 0 -3px;height:3px;background:var(--jaune);transform:scaleX(0);transform-origin:right;transition:transform 220ms var(--sortie)}
+  .menu a:not(.btn):not([aria-current]):hover::after{transform:scaleX(1);transform-origin:left}
+}
+
+/* Arrivée sur une page : le titre monte mot par mot, la ligne du bandeau se trace depuis le centre */
+.mot{display:inline-block;overflow:hidden;overflow:clip;overflow-clip-margin:.02em;padding-block:.08em .16em;margin-block:-.08em -.16em;vertical-align:top}
+.mot>span{display:inline-block;animation:mot 800ms var(--sortie) backwards;animation-delay:calc(var(--m,0)*60ms + 80ms)}
+@keyframes mot{from{transform:translateY(115%)}}
+.vue p,.vue .btns,.bandeau p{animation:monte 600ms var(--sortie) backwards;animation-delay:380ms}
+.vue .btns{animation-delay:460ms}
+@keyframes monte{from{opacity:0;transform:translateY(14px)}}
+.bandeau .dans::after{animation:ligne 900ms var(--trajet) backwards;animation-delay:200ms}
+@keyframes ligne{from{clip-path:inset(0 50%)}to{clip-path:inset(0)}}
+.vue img{animation:recul 1600ms var(--sortie) backwards}
+@keyframes recul{from{scale:1.09}}
+@supports(animation-timeline:scroll()){
+  @media(min-width:761px) and (prefers-reduced-motion:no-preference){
+    .vue img{animation:recul 1600ms var(--sortie) backwards,profondeur linear both;animation-timeline:auto,scroll(root);animation-range:normal,0 720px}
+  }
+}
+@keyframes profondeur{to{translate:0 90px}}
+
+/* Au défilement : anim.js pose .a sur ce qui est encore sous l'écran, puis .vu à l'arrivée, puis retire tout */
+.a-monte{opacity:0;transform:translateY(18px)}
+.a-monte.vu{opacity:1;transform:none;transition:opacity 600ms var(--sortie) var(--d,0ms),transform 600ms var(--sortie) var(--d,0ms)}
+.a-photo img{clip-path:inset(0 0 100% 0);transform:translateY(28px)}
+.a-photo.vu img{clip-path:inset(0);transform:none;transition:clip-path 950ms var(--trajet) var(--d,0ms),transform 950ms var(--trajet) var(--d,0ms)}
+.a-photo :is(h3,p,figcaption,.btns){opacity:0}
+.a-photo.vu :is(h3,p,figcaption,.btns){opacity:1;transition:opacity 400ms ease calc(var(--d,0ms) + 550ms)}
+.a-trait{position:relative;border-top-color:transparent!important}
+.a-trait::before{content:"";position:absolute;left:0;right:0;top:calc(-1*var(--ep,3px));height:var(--ep,3px);background:var(--marine);transform:scaleX(0);transform-origin:left}
+.a-trait.vu::before{transform:none;transition:transform 900ms var(--trajet) var(--d,0ms)}
+.a-trait>*{opacity:0;transform:translateY(12px)}
+.a-trait.vu>*{opacity:1;transform:none;transition:opacity 500ms var(--sortie) calc(var(--d,0ms) + var(--r,0ms) + 180ms),transform 500ms var(--sortie) calc(var(--d,0ms) + var(--r,0ms) + 180ms)}
+
+/* Le terrain se trace, le filet se tend, les quatre choix arrivent */
+.court.a>nav>a>*{opacity:0;transform:translateY(12px)}
+.court.a .trace,.court.a .filet{opacity:0}
+.court.a.vu .trace{animation:trace 750ms var(--trajet) var(--t) both}
+@keyframes trace{0%{opacity:0;transform:var(--zero)}1%{opacity:1}to{opacity:1;transform:none}}
+.court.a.vu .filet{animation:trace 600ms var(--sortie) 850ms both}
+.court.a.vu>nav>a>*{opacity:1;transform:none;transition:opacity 500ms var(--sortie) var(--d,0ms),transform 500ms var(--sortie) var(--d,0ms)}
+
+/* Menu du téléphone et photo en grand : apparition courte, fermeture immédiate */
+@media(max-width:1080px){
+  .js .menu.ouvert{transition:opacity 200ms var(--sortie),transform 200ms var(--sortie)}
+  @starting-style{.js .menu.ouvert{opacity:0;transform:translateY(-8px)}}
+}
+dialog[open]{transition:opacity 250ms var(--sortie),transform 250ms var(--sortie)}
+@starting-style{dialog[open]{opacity:0;transform:scale(.96)}}
+dialog[open]::backdrop{transition:opacity 250ms ease}
+@starting-style{dialog[open]::backdrop{opacity:0}}
+
+/* D'une page à l'autre : fondu court, l'en-tête ne bouge pas (navigateurs récents) */
+@view-transition{navigation:auto}
+.haut{view-transition-name:haut}
+::view-transition-old(root){animation:part 140ms ease both}
+::view-transition-new(root){animation:vient 280ms var(--sortie) both}
+@keyframes part{to{opacity:0}}
+@keyframes vient{from{opacity:0}}
+
+/* Réduire les animations : plus aucun déplacement */
+@media(prefers-reduced-motion:reduce){
+  @view-transition{navigation:none}
+  .mot>span,.vue img,.bandeau .dans::after{animation:none}
+  .vue p,.vue .btns,.bandeau p{animation:vient 300ms ease backwards}
+  .btn:active,.burger:active,.court a:active b,.partenaires a:active,.galerie button:active,.galerie-photo button:active{transform:none}
+  .galerie button:hover img,.galerie-photo button:hover img{transform:none}
+  .js .menu.ouvert,dialog[open]{transform:none!important}
+}
